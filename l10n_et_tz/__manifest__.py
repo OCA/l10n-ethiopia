@@ -8,9 +8,7 @@
     "version": "20.0.1.0.0",
     "license": "AGPL-3",
     "author": (
-        "Odoo Community Association (OCA), "
-        + "TREVI Software, "
-        + "Michael Telahun Makonnen"
+        "Odoo Community Association (OCA), TREVI Software, Michael Telahun Makonnen"
     ),
     "website": "https://github.com/OCA/l10n-ethiopia",
     "depends": ["base"],
