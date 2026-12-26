@@ -1,4 +1,4 @@
-
+ 
 [![Support the OCA](https://odoo-community.org/readme-banner-image)](https://odoo-community.org/get-involved?utm_source=repo-readme)
 
 # l10n-ethiopia
@@ -8,17 +8,21 @@
 [![codecov](https://codecov.io/gh/OCA/l10n-ethiopia/branch/20.0/graph/badge.svg)](https://codecov.io/gh/OCA/l10n-ethiopia)
 [![Translation Status](https://translation.odoo-community.org/widgets/l10n-ethiopia-20-0/-/svg-badge.svg)](https://translation.odoo-community.org/engage/l10n-ethiopia-20-0/?utm_source=widget)
 
-<!-- /!\ do not modify above this line -->
+<!-- /!\\ do not modify above this line -->
 
-l10n-ethiopia
+Ethiopian localization modules for Odoo.
 
-<!-- /!\ do not modify below this line -->
+<!-- /!\\ do not modify below this line -->
 
 <!-- prettier-ignore-start -->
 
 [//]: # (addons)
 
-This part will be replaced when running the oca-gen-addons-table script from OCA/maintainer-tools.
+Available addons
+----------------
+addon | version | maintainers | summary
+--- | --- | --- | ---
+[l10n_et_tz](l10n_et_tz/) | 20.0.1.0.0 |  | Set default timezone to Africa/Addis_Ababa
 
 [//]: # (end addons)
 
@@ -30,7 +34,7 @@ This repository is licensed under [AGPL-3.0](LICENSE).
 
 However, each module can have a totally different license, as long as they adhere to Odoo Community Association (OCA)
 policy. Consult each module's `__manifest__.py` file, which contains a `license` key
-that explains its license.
+that explains the license.
 
 ----
 OCA, or the [Odoo Community Association](http://odoo-community.org/), is a nonprofit
