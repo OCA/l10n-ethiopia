@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!-- Copyright (C) 2026 Michael Wassie -->
+<!-- License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html). -->
+<odoo>
+    <record id="res_config_settings_view_form_l10n_et_calendar" model="ir.ui.view">
+        <field name="name">res.config.settings.form.l10n.et.calendar</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base_setup.res_config_settings_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Ethiopia" string="Ethiopia" name="l10n_et_calendar">
+                    <block title="Calendar" name="l10n_et_calendar_setting">
+                        <setting
+                            id="l10n_et_calendar_setting"
+                            string="Ethiopian calendar"
+                            help="Show and enter dates in the Ethiopian calendar for all users."
+                        >
+                            <field name="l10n_et_calendar_enabled" />
+                        </setting>
+                        <setting
+                            id="l10n_et_calendar_month_names_setting"
+                            string="Month names"
+                            help="Names of the Ethiopian months in the date picker."
+                        >
+                            <field name="l10n_et_calendar_month_names" />
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>
