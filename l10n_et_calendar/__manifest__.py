@@ -8,7 +8,7 @@
     "license": "AGPL-3",
     "author": "Michael Wassie, Odoo Community Association (OCA)",
     "website": "https://github.com/OCA/l10n-ethiopia",
-    "depends": ["base_setup", "web"],
+    "depends": ["account", "base_setup", "web"],
     "data": [
         "views/res_config_settings_views.xml",
     ],
