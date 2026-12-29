@@ -59,8 +59,8 @@ class TestEthiopianDates(TransactionCase):
 class TestEthiopianSessionInfo(HttpCase):
     def test_session_info_includes_calendar_settings(self):
         parameters = self.env["ir.config_parameter"].sudo()
-        parameters.set_param("l10n_et_calendar.enabled", "True")
-        parameters.set_param("l10n_et_calendar.month_names", "amharic")
+        parameters.set_bool("l10n_et_calendar.enabled", True)
+        parameters.set_str("l10n_et_calendar.month_names", "amharic")
 
         self.authenticate("admin", "admin")
         info = self.make_jsonrpc_request("/web/session/get_session_info")
