@@ -2,15 +2,15 @@
 // Copyright (C) 2026 Michael Wassie
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 
-import { describe, expect, test } from "@odoo/hoot";
-import { session } from "@web/session";
 import {
     buildEthiopianMonth,
     buildEthiopianMonthItems,
     ethiopianMonthStart,
 } from "../src/datetime_picker_patch";
+import {describe, expect, test} from "@odoo/hoot";
+import {session} from "@web/session";
 
-const { DateTime } = luxon;
+const {DateTime} = luxon;
 
 function withCalendarSettings(fn) {
     const previousEnabled = session.l10n_et_calendar_enabled;
@@ -29,7 +29,7 @@ describe("Ethiopian date picker precision", () => {
     test("month precision displays the Ethiopian year and all 13 Ethiopian months", () => {
         withCalendarSettings(() => {
             const focusDate = DateTime.local(2026, 12, 28);
-            const { title, items } = buildEthiopianMonthItems(
+            const {title, items} = buildEthiopianMonthItems(
                 focusDate,
                 DateTime.local(2020, 1, 1),
                 DateTime.local(2035, 12, 31).endOf("day")
@@ -56,14 +56,16 @@ describe("Ethiopian date picker precision", () => {
     test("valid days stay selectable when no custom date validator is provided", () => {
         withCalendarSettings(() => {
             const start = ethiopianMonthStart(DateTime.local(2026, 12, 28));
-            const end = start.plus({ days: 29 }).endOf("day");
+            const end = start.plus({days: 29}).endOf("day");
             const month = buildEthiopianMonth(start, {
                 minDate: start,
                 maxDate: end,
                 showWeekNumbers: false,
             });
 
-            const selectableDays = month.weeks.flatMap((week) => week.days).filter((day) => day.isValid);
+            const selectableDays = month.weeks
+                .flatMap((week) => week.days)
+                .filter((day) => day.isValid);
             expect(selectableDays).toHaveLength(30);
         });
     });
@@ -72,8 +74,8 @@ describe("Ethiopian date picker precision", () => {
         withCalendarSettings(() => {
             const clampedFocusDate = DateTime.local(2026, 12, 28);
             const start = ethiopianMonthStart(clampedFocusDate);
-            const minDate = start.plus({ days: 5 }).startOf("day");
-            const maxDate = start.plus({ days: 29 }).endOf("day");
+            const minDate = start.plus({days: 5}).startOf("day");
+            const maxDate = start.plus({days: 29}).endOf("day");
             const month = buildEthiopianMonth(start, {
                 minDate,
                 maxDate,

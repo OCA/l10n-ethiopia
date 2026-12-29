@@ -11,10 +11,10 @@ const EPOCH = 1724221;
 
 /**
  * Julian Day Number for a Gregorian calendar date.
- * @param {number} year
- * @param {number} month 1-12
- * @param {number} day 1-31
- * @returns {number}
+ * @param {Number} year
+ * @param {Number} month 1-12
+ * @param {Number} day 1-31
+ * @returns {Number}
  */
 export function gregorianToJdn(year, month, day) {
     const a = Math.floor((14 - month) / 12);
@@ -33,7 +33,7 @@ export function gregorianToJdn(year, month, day) {
 
 /**
  * Gregorian calendar date for a Julian Day Number.
- * @param {number} jdn
+ * @param {Number} jdn
  * @returns {{year: number, month: number, day: number}}
  */
 export function jdnToGregorian(jdn) {
@@ -52,8 +52,8 @@ export function jdnToGregorian(jdn) {
 
 /**
  * Day count (from the epoch) of the first day of an Ethiopian year.
- * @param {number} year
- * @returns {number}
+ * @param {Number} year
+ * @returns {Number}
  */
 function yearStart(year) {
     return 365 * (year - 1) + Math.floor(year / 4);
@@ -61,9 +61,9 @@ function yearStart(year) {
 
 /**
  * Ethiopian calendar date for a Gregorian date.
- * @param {number} year
- * @param {number} month 1-12
- * @param {number} day 1-31
+ * @param {Number} year
+ * @param {Number} month 1-12
+ * @param {Number} day 1-31
  * @returns {{year: number, month: number, day: number}} month 1-13
  */
 export function gregorianToEthiopian(year, month, day) {
@@ -84,21 +84,22 @@ export function gregorianToEthiopian(year, month, day) {
 
 /**
  * Gregorian calendar date for an Ethiopian date.
- * @param {number} year
- * @param {number} month 1-13
- * @param {number} day
+ * @param {Number} year
+ * @param {Number} month 1-13
+ * @param {Number} day
  * @returns {{year: number, month: number, day: number}}
  */
 export function ethiopianToGregorian(year, month, day) {
-    const jdn = EPOCH + 365 * (year - 1) + Math.floor(year / 4) + 30 * (month - 1) + day - 1;
+    const jdn =
+        EPOCH + 365 * (year - 1) + Math.floor(year / 4) + 30 * (month - 1) + day - 1;
     return jdnToGregorian(jdn);
 }
 
 /**
  * Number of days in an Ethiopian month.
- * @param {number} year
- * @param {number} month 1-13
- * @returns {number}
+ * @param {Number} year
+ * @param {Number} month 1-13
+ * @returns {Number}
  */
 export function ethiopianDaysInMonth(year, month) {
     if (month < 13) {

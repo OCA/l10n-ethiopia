@@ -2,26 +2,26 @@
 // Copy of Odoo 18.0 web/static/src/core/datetime/datetimepicker_service.js,
 // changed to use the Ethiopian calendar text format when the language is Amharic.
 
-import { markRaw, reactive } from "@odoo/owl";
-import { areDatesEqual } from "@web/core/l10n/dates";
-import { makePopover } from "@web/core/popover/popover_hook";
-import { registry } from "@web/core/registry";
+import {deepCopy, shallowEqual} from "@web/core/utils/objects";
+import {ensureArray, zip, zipWith} from "@web/core/utils/arrays";
 import {
     formatEthiopianDate,
     formatEthiopianDateTime,
     parseEthiopianDate,
     parseEthiopianDateTime,
 } from "./ethiopian_format";
-import { ensureArray, zip, zipWith } from "@web/core/utils/arrays";
-import { deepCopy, shallowEqual } from "@web/core/utils/objects";
-import { DateTimePicker } from "@web/core/datetime/datetime_picker";
-import { DateTimePickerPopover } from "@web/core/datetime/datetime_picker_popover";
+import {markRaw, reactive} from "@odoo/owl";
+import {DateTimePicker} from "@web/core/datetime/datetime_picker";
+import {DateTimePickerPopover} from "@web/core/datetime/datetime_picker_popover";
+import {areDatesEqual} from "@web/core/l10n/dates";
+import {makePopover} from "@web/core/popover/popover_hook";
+import {registry} from "@web/core/registry";
 
 /**
  * @typedef {luxon["DateTime"]["prototype"]} DateTime
  *
  * @typedef DateTimePickerHookParams
- * @property {string} [format]
+ * @property {String} [format]
  * @property {(value: DateTimePickerProps["value"]) => any} [onChange] callback
  *  invoked every time the hook updates the reactive value, either through the inputs
  *  or the picker.
@@ -32,7 +32,7 @@ import { DateTimePickerPopover } from "@web/core/datetime/datetime_picker_popove
  * @property {string | ReturnType<typeof import("@odoo/owl").useRef>} [target]
  * @property {(component, options) => import("../popover/popover_hook").PopoverHookReturnType} [createPopover]
  * @property {() => boolean} [ensureVisibility=() => env.isSmall]
- * @property {boolean} [showSeconds]
+ * @property {Boolean} [showSeconds]
  *
  * @typedef {import("./datetime_picker").DateTimePickerProps} DateTimePickerProps
  */
@@ -62,7 +62,7 @@ const parsers = {
 
 export const datetimePickerService = {
     dependencies: ["popover"],
-    start(env, { popover: popoverService }) {
+    start(env, {popover: popoverService}) {
         return {
             /**
              * @param {DateTimePickerHookParams} hookParams
@@ -71,7 +71,8 @@ export const datetimePickerService = {
                 const createPopover =
                     hookParams.createPopover ??
                     ((...args) => makePopover(popoverService.add, ...args));
-                const ensureVisibility = hookParams.ensureVisibility ?? (() => env.isSmall);
+                const ensureVisibility =
+                    hookParams.ensureVisibility ?? (() => env.isSmall);
                 const popover = createPopover(DateTimePickerPopover, {
                     onClose: () => {
                         if (!allowOnClose) {
@@ -108,15 +109,23 @@ export const datetimePickerService = {
                     const nextInitialProps = markValuesRaw(hookParams.pickerProps);
                     const propsCopy = deepCopy(nextInitialProps);
 
-                    if (lastInitialProps && arePropsEqual(lastInitialProps, propsCopy)) {
+                    if (
+                        lastInitialProps &&
+                        arePropsEqual(lastInitialProps, propsCopy)
+                    ) {
                         return;
                     }
 
                     lastInitialProps = propsCopy;
-                    inputsChanged = ensureArray(lastInitialProps.value).map(() => false);
+                    inputsChanged = ensureArray(lastInitialProps.value).map(
+                        () => false
+                    );
 
                     for (const [key, value] of Object.entries(nextInitialProps)) {
-                        if (pickerProps[key] !== value && !areDatesEqual(pickerProps[key], value)) {
+                        if (
+                            pickerProps[key] !== value &&
+                            !areDatesEqual(pickerProps[key], value)
+                        ) {
                             pickerProps[key] = value;
                         }
                     }
@@ -133,7 +142,7 @@ export const datetimePickerService = {
                         return;
                     }
 
-                    const { activeElement } = inputEl.ownerDocument;
+                    const {activeElement} = inputEl.ownerDocument;
                     if (activeElement !== inputEl) {
                         inputEl.focus();
                     }
@@ -142,7 +151,7 @@ export const datetimePickerService = {
                 };
 
                 /**
-                 * @param {number} valueIndex
+                 * @param {Number} valueIndex
                  * @returns {HTMLInputElement | null}
                  */
                 const getInput = (valueIndex) => {
@@ -167,18 +176,19 @@ export const datetimePickerService = {
                         const inputEls = getInputs();
                         while (
                             parentElement &&
-                            !inputEls.every((inputEl) => parentElement.contains(inputEl))
+                            !inputEls.every((inputEl) =>
+                                parentElement.contains(inputEl)
+                            )
                         ) {
                             parentElement = parentElement.parentElement;
                         }
                         return parentElement || getInput(0);
-                    } else {
-                        return getInput(0);
                     }
+                    return getInput(0);
                 };
 
                 /**
-                 * @template {object} T
+                 * @template {Object} T
                  * @param {T} obj
                  */
                 const markValuesRaw = (obj) => {
@@ -214,14 +224,14 @@ export const datetimePickerService = {
                 /**
                  * @param {PointerEvent} ev
                  */
-                const onInputClick = ({ target }) => {
+                const onInputClick = ({target}) => {
                     openPicker(target === getInput(1) ? 1 : 0);
                 };
 
                 /**
                  * @param {FocusEvent} ev
                  */
-                const onInputFocus = ({ target }) => {
+                const onInputFocus = ({target}) => {
                     pickerProps.focusedDateIndex = target === getInput(1) ? 1 : 0;
                     setInputFocus(target);
                 };
@@ -230,7 +240,7 @@ export const datetimePickerService = {
                  * @param {KeyboardEvent} ev
                  */
                 const onInputKeydown = (ev) => {
-                    if (ev.key == "Enter" && ev.ctrlKey) {
+                    if (ev.key === "Enter" && ev.ctrlKey) {
                         ev.preventDefault();
                         updateValueFromInputs();
                         return openPicker(ev.target === getInput(1) ? 1 : 0);
@@ -253,7 +263,7 @@ export const datetimePickerService = {
                 };
 
                 /**
-                 * @param {number} inputIndex Input from which to open the picker
+                 * @param {Number} inputIndex Input from which to open the picker
                  */
                 const openPicker = (inputIndex) => {
                     pickerProps.focusedDateIndex = inputIndex;
@@ -261,7 +271,7 @@ export const datetimePickerService = {
                     if (!popover.isOpen) {
                         const popoverTarget = getPopoverTarget();
                         if (ensureVisibility()) {
-                            const { marginBottom } = popoverTarget.style;
+                            const {marginBottom} = popoverTarget.style;
                             // Adds enough space for the popover to be displayed below the target
                             // even on small screens.
                             popoverTarget.style.marginBottom = `100vh`;
@@ -270,7 +280,7 @@ export const datetimePickerService = {
                                 popoverTarget.style.marginBottom = marginBottom;
                             };
                         }
-                        popover.open(popoverTarget, { pickerProps });
+                        popover.open(popoverTarget, {pickerProps});
                     }
 
                     focusActiveInput();
@@ -283,9 +293,11 @@ export const datetimePickerService = {
                  * @returns {[T extends "format" ? string : DateTime, null] | [null, Error]}
                  */
                 const safeConvert = (operation, value) => {
-                    const { type } = pickerProps;
-                    const convertFn = (operation === "format" ? formatters : parsers)[type];
-                    const options = { tz: pickerProps.tz, format: hookParams.format };
+                    const {type} = pickerProps;
+                    const convertFn = (operation === "format" ? formatters : parsers)[
+                        type
+                    ];
+                    const options = {tz: pickerProps.tz, format: hookParams.format};
                     if (operation === "format") {
                         options.showSeconds = hookParams.showSeconds ?? true;
                         options.condensed = hookParams.condensed || false;
@@ -295,9 +307,8 @@ export const datetimePickerService = {
                     } catch (error) {
                         if (error?.name === "ConversionError") {
                             return [null, error];
-                        } else {
-                            throw error;
                         }
+                        throw error;
                     }
                 };
 
@@ -308,7 +319,7 @@ export const datetimePickerService = {
                  */
                 const saveAndClose = () => {
                     if (popover.isOpen) {
-                        // apply will be done in the "onClose" callback
+                        // Apply will be done in the "onClose" callback
                         popover.close();
                     } else {
                         apply();
@@ -323,7 +334,10 @@ export const datetimePickerService = {
                 const setFocusClass = (input) => {
                     for (const el of getInputs()) {
                         if (el) {
-                            el.classList.toggle(FOCUS_CLASSNAME, popover.isOpen && el === input);
+                            el.classList.toggle(
+                                FOCUS_CLASSNAME,
+                                popover.isOpen && el === input
+                            );
                         }
                     }
                 };
@@ -365,7 +379,10 @@ export const datetimePickerService = {
                     const previousValue = pickerProps.value;
                     pickerProps.value = value;
 
-                    if (source === "input" && areDatesEqual(previousValue, pickerProps.value)) {
+                    if (
+                        source === "input" &&
+                        areDatesEqual(previousValue, pickerProps.value)
+                    ) {
                         return;
                     }
 
@@ -381,9 +398,11 @@ export const datetimePickerService = {
                                 // Then:
                                 // - Set the DATE (year + month + day) of all values
                                 // to the one that has been selected.
-                                const { year, month, day } = value[pickerProps.focusedDateIndex];
+                                const {year, month, day} =
+                                    value[pickerProps.focusedDateIndex];
                                 for (let i = 0; i < value.length; i++) {
-                                    value[i] = value[i] && value[i].set({ year, month, day });
+                                    value[i] =
+                                        value[i] && value[i].set({year, month, day});
                                 }
                                 pickerProps.focusedDateIndex = 1;
                             } else {
@@ -410,12 +429,15 @@ export const datetimePickerService = {
                             if (error) {
                                 updateInput(el, currentValue);
                                 return currentValue;
-                            } else {
-                                return parsedValue;
                             }
+                            return parsedValue;
                         }
                     );
-                    updateValue(values.length === 2 ? values : values[0], "date", "input");
+                    updateValue(
+                        values.length === 2 ? values : values[0],
+                        "date",
+                        "input"
+                    );
                 };
 
                 // Hook variables
@@ -424,8 +446,8 @@ export const datetimePickerService = {
                 const rawPickerProps = {
                     ...DateTimePicker.defaultProps,
                     onSelect: (value, unit) => {
-                        value &&= markRaw(value);
-                        updateValue(value, unit, "picker");
+                        const markedValue = value && markRaw(value);
+                        updateValue(markedValue, unit, "picker");
                         if (!pickerProps.range && pickerProps.type === "date") {
                             saveAndClose();
                         }
@@ -438,7 +460,7 @@ export const datetimePickerService = {
                     const currentIsRange = pickerProps.range;
                     if (popover.isOpen && lastIsRange !== currentIsRange) {
                         allowOnClose = false;
-                        popover.open(getPopoverTarget(), { pickerProps });
+                        popover.open(getPopoverTarget(), {pickerProps});
                         allowOnClose = true;
                     }
                     lastIsRange = currentIsRange;
@@ -486,7 +508,12 @@ export const datetimePickerService = {
                             true
                         )) {
                             updateInput(el, value);
-                            if (el && !el.disabled && !el.readOnly && !listenedElements.has(el)) {
+                            if (
+                                el &&
+                                !el.disabled &&
+                                !el.readOnly &&
+                                !listenedElements.has(el)
+                            ) {
                                 listenedElements.add(el);
                                 el.addEventListener("change", onInputChange);
                                 el.addEventListener("click", onInputClick);
@@ -495,12 +522,14 @@ export const datetimePickerService = {
                                 editableInputs++;
                             }
                         }
-                        const calendarIconGroupEl = getInput(0)?.parentElement.querySelector(
-                            ".o_input_group_date_icon"
-                        );
+                        const calendarIconGroupEl = getInput(
+                            0
+                        )?.parentElement.querySelector(".o_input_group_date_icon");
                         if (calendarIconGroupEl) {
                             calendarIconGroupEl.classList.add("cursor-pointer");
-                            calendarIconGroupEl.addEventListener("click", () => openPicker(0));
+                            calendarIconGroupEl.addEventListener("click", () =>
+                                openPicker(0)
+                            );
                         }
                         if (!editableInputs && popover.isOpen) {
                             saveAndClose();
@@ -516,4 +545,6 @@ export const datetimePickerService = {
     },
 };
 
-registry.category("services").add("datetime_picker", datetimePickerService, { force: true });
+registry
+    .category("services")
+    .add("datetime_picker", datetimePickerService, {force: true});
