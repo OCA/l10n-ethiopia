@@ -20,8 +20,13 @@ Ethiopia - Calendar
 
 Shows dates in the Ethiopian calendar in Odoo date pickers and date fields when
 enabled in Settings. Works independently of the user's interface language.
-Stored values remain Gregorian dates for compatibility with Odoo reports,
-exports and integrations.
+
+Only the display and input change. Dates are still stored as Gregorian dates, so
+sorting, filters, date arithmetic, reports, exports and integrations keep working
+as they do in Odoo.
+
+Trade-off: reports, exports and filters show Gregorian dates, because the
+Ethiopian calendar is only used where users view and enter dates.
 
 Configuration
 =============
