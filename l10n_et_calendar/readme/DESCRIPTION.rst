@@ -1,1 +1,1 @@
-Shows dates in the Ethiopian calendar in Odoo date pickers and date fields when the setting is turned on. Works for any interface language. Stored values remain Gregorian dates.
+Shows dates in the Ethiopian calendar in Odoo date pickers and date fields when the setting is turned on. Works for any interface language. Dates are stored as Gregorian, so reports, exports, filters and integrations show Gregorian dates.
