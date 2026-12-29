@@ -68,8 +68,8 @@ class TestEthiopianSessionInfo(HttpCase):
         self.assertTrue(info["l10n_et_calendar_enabled"])
         self.assertEqual(info["l10n_et_calendar_month_names"], "amharic")
 
-        parameters.set_param("l10n_et_calendar.enabled", "False")
-        parameters.set_param("l10n_et_calendar.month_names", "")
+        parameters.set_bool("l10n_et_calendar.enabled", False)
+        parameters.set_str("l10n_et_calendar.month_names", "")
         info = self.make_jsonrpc_request("/web/session/get_session_info")
         self.assertFalse(info["l10n_et_calendar_enabled"])
         self.assertEqual(info["l10n_et_calendar_month_names"], "auto")
