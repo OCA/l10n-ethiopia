@@ -11,7 +11,7 @@ class IrHttp(models.AbstractModel):
         result = super().session_info()
         IrConfigSudo = self.env["ir.config_parameter"].sudo()
         result["l10n_et_calendar_enabled"] = (
-            IrConfigSudo.get_param("l10n_et_calendar.enabled") == "True"
+            IrConfigSudo.get_bool("l10n_et_calendar.enabled")
         )
         result["l10n_et_calendar_month_names"] = (
             IrConfigSudo.get_param("l10n_et_calendar.month_names") or "auto"
