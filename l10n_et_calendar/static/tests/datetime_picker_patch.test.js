@@ -3,73 +3,89 @@
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 
 import { describe, expect, test } from "@odoo/hoot";
+import { session } from "@web/session";
 import {
     buildEthiopianMonth,
     buildEthiopianMonthItems,
-    shiftEthiopianYear,
+    ethiopianMonthStart,
 } from "../src/datetime_picker_patch";
-import {
-    ethiopianDaysInMonth,
-    ethiopianToGregorian,
-    gregorianToEthiopian,
-} from "../src/ethiopian_dates";
 
 const { DateTime } = luxon;
 
-function toGregorianDate(year, month, day) {
-    const date = ethiopianToGregorian(year, month, day);
-    return DateTime.local(date.year, date.month, date.day);
+function withCalendarSettings(fn) {
+    const previousEnabled = session.l10n_et_calendar_enabled;
+    const previousNames = session.l10n_et_calendar_month_names;
+    session.l10n_et_calendar_enabled = true;
+    session.l10n_et_calendar_month_names = "english";
+    try {
+        return fn();
+    } finally {
+        session.l10n_et_calendar_enabled = previousEnabled;
+        session.l10n_et_calendar_month_names = previousNames;
+    }
 }
 
-describe("Ethiopian date picker navigation", () => {
-    test("year selection contains all thirteen Ethiopian months", () => {
-        const date = toGregorianDate(2019, 1, 1);
-        const result = buildEthiopianMonthItems(
-            date,
-            date.minus({ years: 1 }),
-            date.plus({ years: 1 })
-        );
+describe("Ethiopian date picker precision", () => {
+    test("month precision displays the Ethiopian year and all 13 Ethiopian months", () => {
+        withCalendarSettings(() => {
+            const focusDate = DateTime.local(2026, 12, 28);
+            const { title, items } = buildEthiopianMonthItems(
+                focusDate,
+                DateTime.local(2020, 1, 1),
+                DateTime.local(2035, 12, 31).endOf("day")
+            );
 
-        expect(result.title).toBe("2019");
-        expect(result.items.length).toBe(13);
-        expect(ethiopianDaysInMonth(2019, 13)).toBe(6);
-        expect(ethiopianDaysInMonth(2018, 13)).toBe(5);
+            expect(title).toBe("2019");
+            expect(items).toHaveLength(13);
+            expect(items[0].label).toBe("Meskerem");
+            expect(items[3].label).toBe("Tahsas");
+            expect(items[12].label).toBe("Pagumen");
+            expect(items[3].range[0].toISODate()).toBe("2026-12-10");
+        });
     });
 
-    test("year navigation preserves the date and clamps Pagume in a shorter year", () => {
-        const leapYearPagumeSix = toGregorianDate(2019, 13, 6);
-        const previousYear = shiftEthiopianYear(leapYearPagumeSix, -1);
-        const ethiopian = gregorianToEthiopian(
-            previousYear.year,
-            previousYear.month,
-            previousYear.day
-        );
-
-        expect(ethiopian.year).toBe(2018);
-        expect(ethiopian.month).toBe(13);
-        expect(ethiopian.day).toBe(5);
+    test("a clamped focus date snaps to the first day of its Ethiopian month", () => {
+        withCalendarSettings(() => {
+            const clampedFocusDate = DateTime.local(2026, 12, 28);
+            const start = ethiopianMonthStart(clampedFocusDate);
+            expect(start.toISODate()).toBe("2026-12-10");
+            expect(start.day).toBe(1);
+        });
     });
 
-    test("month grid uses Ethiopian day numbers and disables adjacent-month filler days", () => {
-        const start = toGregorianDate(2019, 1, 1);
-        const result = buildEthiopianMonth(
-            start,
-            {
-                minDate: start.minus({ days: 7 }),
-                maxDate: start.plus({ days: 40 }),
-                isDateValid: () => true,
-                dayCellClass: () => "",
+    test("valid days stay selectable when no custom date validator is provided", () => {
+        withCalendarSettings(() => {
+            const start = ethiopianMonthStart(DateTime.local(2026, 12, 28));
+            const end = start.plus({ days: 29 }).endOf("day");
+            const month = buildEthiopianMonth(start, {
+                minDate: start,
+                maxDate: end,
                 showWeekNumbers: false,
-            },
-            0
-        );
-        const days = result.weeks.flatMap((week) => week.days);
-        const monthDays = days.filter((day) => !day.isOutOfRange);
-        const fillerDays = days.filter((day) => day.isOutOfRange);
+            });
 
-        expect(monthDays.length).toBe(30);
-        expect(monthDays[0].label).toBe("1");
-        expect(monthDays[29].label).toBe("30");
-        expect(fillerDays.every((day) => !day.isValid)).toBe(true);
+            const selectableDays = month.weeks.flatMap((week) => week.days).filter((day) => day.isValid);
+            expect(selectableDays).toHaveLength(30);
+        });
+    });
+
+    test("valid days remain selectable after drill-back with a constrained date range", () => {
+        withCalendarSettings(() => {
+            const clampedFocusDate = DateTime.local(2026, 12, 28);
+            const start = ethiopianMonthStart(clampedFocusDate);
+            const minDate = start.plus({ days: 5 }).startOf("day");
+            const maxDate = start.plus({ days: 29 }).endOf("day");
+            const month = buildEthiopianMonth(start, {
+                minDate,
+                maxDate,
+                isDateValid: () => true,
+                showWeekNumbers: false,
+            });
+
+            const days = month.weeks.flatMap((week) => week.days);
+            const selectableDays = days.filter((day) => day.isValid);
+            expect(selectableDays.length).toBe(25);
+            expect(selectableDays.every((day) => !day.isOutOfRange)).toBe(true);
+            expect(selectableDays[0].range[0].toISODate()).toBe("2026-12-15");
+        });
     });
 });
