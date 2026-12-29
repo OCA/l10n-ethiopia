@@ -6,27 +6,59 @@
 // date inputs when the calendar is enabled in settings. Values stay Gregorian.
 
 import {
+    ethiopianDaysInMonth,
+    ethiopianToGregorian,
+    gregorianToEthiopian,
+} from "./ethiopian_dates";
+import {
     formatDate,
     formatDateTime,
     parseDate,
     parseDateTime,
 } from "@web/core/l10n/dates";
-import { localization } from "@web/core/l10n/localization";
-import { session } from "@web/session";
-import { ethiopianDaysInMonth, ethiopianToGregorian, gregorianToEthiopian } from "./ethiopian_dates";
+import {localization} from "@web/core/l10n/localization";
+import {session} from "@web/session";
 
-const { DateTime } = luxon;
+const {DateTime} = luxon;
 
 const ETHIOPIAN_DATE = /^\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/;
 
-/** @returns {boolean} */
+/** @returns {Boolean} */
 export function usesEthiopianCalendar() {
     return Boolean(session.l10n_et_calendar_enabled);
 }
 
 const MONTH_NAMES = {
-    amharic: ["መስከረም", "ጥቅምት", "ኅዳር", "ታኅሣሥ", "ጥር", "የካቲት", "መጋቢት", "ሚያዝያ", "ግንቦት", "ሰኔ", "ሐምሌ", "ነሐሴ", "ጳጉሜን"],
-    english: ["Meskerem", "Tikimt", "Hidar", "Tahsas", "Tir", "Yekatit", "Megabit", "Miyazia", "Ginbot", "Sene", "Hamle", "Nehasse", "Pagumen"],
+    amharic: [
+        "መስከረም",
+        "ጥቅምት",
+        "ኅዳር",
+        "ታኅሣሥ",
+        "ጥር",
+        "የካቲት",
+        "መጋቢት",
+        "ሚያዝያ",
+        "ግንቦት",
+        "ሰኔ",
+        "ሐምሌ",
+        "ነሐሴ",
+        "ጳጉሜን",
+    ],
+    english: [
+        "Meskerem",
+        "Tikimt",
+        "Hidar",
+        "Tahsas",
+        "Tir",
+        "Yekatit",
+        "Megabit",
+        "Miyazia",
+        "Ginbot",
+        "Sene",
+        "Hamle",
+        "Nehasse",
+        "Pagumen",
+    ],
 };
 
 /**
@@ -36,7 +68,8 @@ const MONTH_NAMES = {
 export function ethiopianMonthName(month) {
     const style = session.l10n_et_calendar_month_names || "auto";
     const amharic =
-        style === "amharic" || (style === "auto" && /^am/i.test(localization.code || ""));
+        style === "amharic" ||
+        (style === "auto" && /^am/i.test(localization.code || ""));
     return (amharic ? MONTH_NAMES.amharic : MONTH_NAMES.english)[month - 1];
 }
 

@@ -5,25 +5,25 @@
 // Shows the month view of the date picker in the Ethiopian calendar when the
 // calendar is enabled in settings. Stored values stay Gregorian dates.
 
-import { computed } from "@odoo/owl";
-import { DateTimePicker } from "@web/core/datetime/datetime_picker";
-import { isInRange, today } from "@web/core/l10n/dates";
-import { localization } from "@web/core/l10n/localization";
-import { session } from "@web/session";
-import { patch } from "@web/core/utils/patch";
 import {
     ethiopianDaysInMonth,
     ethiopianToGregorian,
     gregorianToEthiopian,
 } from "./ethiopian_dates";
-import { ethiopianMonthName } from "./ethiopian_format";
+import {isInRange, today} from "@web/core/l10n/dates";
+import {DateTimePicker} from "@web/core/datetime/datetime_picker";
+import {computed} from "@odoo/owl";
+import {ethiopianMonthName} from "./ethiopian_format";
+import {localization} from "@web/core/l10n/localization";
+import {patch} from "@web/core/utils/patch";
+import {session} from "@web/session";
 
-const { DateTime, Info } = luxon;
+const {DateTime, Info} = luxon;
 
 const DAYS_PER_WEEK = 7;
 const WEEKS_PER_MONTH = 6;
 
-/** @returns {boolean} true when the Ethiopian calendar is enabled in settings */
+/** @returns {Boolean} true when the Ethiopian calendar is enabled in settings */
 function usesEthiopianCalendar() {
     return Boolean(session.l10n_et_calendar_enabled);
 }
@@ -60,11 +60,13 @@ export function shiftEthiopianYear(date, amount) {
 
 export function buildEthiopianMonthItems(date, minDate, maxDate) {
     const e = gregorianToEthiopian(date.year, date.month, date.day);
-    const items = Array.from({ length: 13 }, (_, index) => {
+    const items = Array.from({length: 13}, (_, index) => {
         const month = index + 1;
         const g = ethiopianToGregorian(e.year, month, 1);
         const start = DateTime.local(g.year, g.month, g.day);
-        const end = start.plus({ day: ethiopianDaysInMonth(e.year, month) - 1 }).endOf("day");
+        const end = start
+            .plus({day: ethiopianDaysInMonth(e.year, month) - 1})
+            .endOf("day");
         const range = [start, end];
         return {
             id: `__ethiopian_month__${month}`,
@@ -76,32 +78,32 @@ export function buildEthiopianMonthItems(date, minDate, maxDate) {
             extraClass: "",
         };
     });
-    return { title: String(e.year), items };
+    return {title: String(e.year), items};
 }
 
 /** Same week start rule as the Odoo picker. */
 const getStartOfWeek = (date) => {
-    const { weekStart } = localization;
-    return date.set({ weekday: date.weekday < weekStart ? weekStart - 7 : weekStart });
+    const {weekStart} = localization;
+    return date.set({weekday: date.weekday < weekStart ? weekStart - 7 : weekStart});
 };
 
 /**
  * Builds one Ethiopian month of the day grid, in the same shape the Odoo picker uses.
  * @param {DateTime} start first day of the Ethiopian month
- * @param {object} params picker getter params
+ * @param {Object} params picker getter params
  */
 export function buildEthiopianMonth(start, params, index) {
     const e = gregorianToEthiopian(start.year, start.month, start.day);
-    const end = start.plus({ day: ethiopianDaysInMonth(e.year, e.month) - 1 });
+    const end = start.plus({day: ethiopianDaysInMonth(e.year, e.month) - 1});
     const monthRange = [start, end.endOf("day")];
-    const { isDateValid, dayCellClass, maxDate, minDate, showWeekNumbers } = params;
+    const {isDateValid, dayCellClass, maxDate, minDate, showWeekNumbers} = params;
 
     const weeks = [];
     const firstDay = getStartOfWeek(start);
     for (let w = 0; w < WEEKS_PER_MONTH; w++) {
         const weekDayItems = [];
         for (let d = 0; d < DAYS_PER_WEEK; d++) {
-            const day = firstDay.plus({ day: w * DAYS_PER_WEEK + d });
+            const day = firstDay.plus({day: w * DAYS_PER_WEEK + d});
             const range = [day, day.endOf("day")];
             const ed = gregorianToEthiopian(day.year, day.month, day.day);
             weekDayItems.push({
@@ -126,13 +128,13 @@ export function buildEthiopianMonth(start, params, index) {
     const daysOfWeek = weeks[0].days.map((d) => [
         d.range[0].weekdayShort,
         d.range[0].weekdayLong,
-        Info.weekdays("narrow", { locale: d.range[0].locale })[d.range[0].weekday - 1],
+        Info.weekdays("narrow", {locale: d.range[0].locale})[d.range[0].weekday - 1],
     ]);
     if (showWeekNumbers) {
         daysOfWeek.unshift(["#", "Week numbers", "#"]);
     }
 
-    return { id: `__month__${index}`, number: e.month, daysOfWeek, weeks };
+    return {id: `__month__${index}`, number: e.month, daysOfWeek, weeks};
 }
 
 /**
@@ -157,7 +159,8 @@ patch(DateTimePicker.prototype, {
         super.setup();
 
         // Odoo's own grid, used when the Ethiopian calendar does not apply.
-        const odooTitle = () => this.activePrecisionLevel.getTitle(this.state.focusDate);
+        const odooTitle = () =>
+            this.activePrecisionLevel.getTitle(this.state.focusDate);
         const odooItems = () =>
             this.activePrecisionLevel.getItems(this.state.focusDate, {
                 maxDate: this.maxDate(),
@@ -169,7 +172,11 @@ patch(DateTimePicker.prototype, {
 
         this.title = computed(() => {
             if (isEthiopianMonthSelection(this)) {
-                return buildEthiopianMonthItems(this.state.focusDate, this.minDate(), this.maxDate()).title;
+                return buildEthiopianMonthItems(
+                    this.state.focusDate,
+                    this.minDate(),
+                    this.maxDate()
+                ).title;
             }
             const start = ethiopianMonthView(this);
             if (!start) {
@@ -181,13 +188,17 @@ patch(DateTimePicker.prototype, {
 
         this.items = computed(() => {
             if (isEthiopianMonthSelection(this)) {
-                return buildEthiopianMonthItems(this.state.focusDate, this.minDate(), this.maxDate()).items;
+                return buildEthiopianMonthItems(
+                    this.state.focusDate,
+                    this.minDate(),
+                    this.maxDate()
+                ).items;
             }
             const start = ethiopianMonthView(this);
             if (!start) {
                 return odooItems();
             }
-            const { dayCellClass, isDateValid, range, showWeekNumbers } = this.props;
+            const {dayCellClass, isDateValid, range, showWeekNumbers} = this.props;
             const params = {
                 isDateValid,
                 dayCellClass,
@@ -212,7 +223,9 @@ patch(DateTimePicker.prototype, {
         if (!usesEthiopianCalendar()) return super.next(ev);
         if (isEthiopianMonthSelection(this)) {
             ev.preventDefault();
-            this.state.focusDate = this.clamp(shiftEthiopianYear(this.state.focusDate, 1));
+            this.state.focusDate = this.clamp(
+                shiftEthiopianYear(this.state.focusDate, 1)
+            );
             return;
         }
         if (!ethiopianMonthView(this)) {
@@ -227,7 +240,9 @@ patch(DateTimePicker.prototype, {
         if (!usesEthiopianCalendar()) return super.previous(ev);
         if (isEthiopianMonthSelection(this)) {
             ev.preventDefault();
-            this.state.focusDate = this.clamp(shiftEthiopianYear(this.state.focusDate, -1));
+            this.state.focusDate = this.clamp(
+                shiftEthiopianYear(this.state.focusDate, -1)
+            );
             return;
         }
         if (!ethiopianMonthView(this)) {
@@ -235,6 +250,6 @@ patch(DateTimePicker.prototype, {
         }
         ev.preventDefault();
         const start = ethiopianMonthStart(this.state.focusDate);
-        this.state.focusDate = this.clamp(ethiopianMonthStart(start.minus({ day: 1 })));
+        this.state.focusDate = this.clamp(ethiopianMonthStart(start.minus({day: 1})));
     },
 });
