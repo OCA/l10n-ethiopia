@@ -196,6 +196,16 @@ const config = [{
     languageOptions: {
         ecmaVersion: 2024,
         sourceType: "module",
+        globals: {
+            document: "readonly",
+        },
+    },
+
+    rules: {
+        // Odoo's patch classes and object callbacks intentionally reference
+        // methods declared later in the same class or object.
+        "no-use-before-define": "off",
+        "no-empty-function": "off",
     },
 }];
 
