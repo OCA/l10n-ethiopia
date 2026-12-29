@@ -2,19 +2,19 @@
 // Copyright (C) 2026 Michael Wassie
 // License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl.html).
 
-import { describe, expect, test } from "@odoo/hoot";
 import {
     buildEthiopianMonth,
     buildEthiopianMonthItems,
     shiftEthiopianYear,
 } from "../src/datetime_picker_patch";
+import {describe, expect, test} from "@odoo/hoot";
 import {
     ethiopianDaysInMonth,
     ethiopianToGregorian,
     gregorianToEthiopian,
 } from "../src/ethiopian_dates";
 
-const { DateTime } = luxon;
+const {DateTime} = luxon;
 
 function toGregorianDate(year, month, day) {
     const date = ethiopianToGregorian(year, month, day);
@@ -26,8 +26,8 @@ describe("Ethiopian date picker navigation", () => {
         const date = toGregorianDate(2019, 1, 1);
         const result = buildEthiopianMonthItems(
             date,
-            date.minus({ years: 1 }),
-            date.plus({ years: 1 })
+            date.minus({years: 1}),
+            date.plus({years: 1})
         );
 
         expect(result.title).toBe("2019");
@@ -55,8 +55,8 @@ describe("Ethiopian date picker navigation", () => {
         const result = buildEthiopianMonth(
             start,
             {
-                minDate: start.minus({ days: 7 }),
-                maxDate: start.plus({ days: 40 }),
+                minDate: start.minus({days: 7}),
+                maxDate: start.plus({days: 40}),
                 isDateValid: () => true,
                 dayCellClass: () => "",
                 showWeekNumbers: false,
