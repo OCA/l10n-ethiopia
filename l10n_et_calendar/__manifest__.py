@@ -7,7 +7,7 @@
     "version": "20.0.1.0.0",
     "license": "AGPL-3",
     "author": "Michael Wassie",
-    "website": "https://github.com/miki8013/odoo-ethiopian-calendar",
+    "website": "https://github.com/OCA/l10n-ethiopia",
     "depends": ["base_setup", "web"],
     "data": [
         "views/res_config_settings_views.xml",
